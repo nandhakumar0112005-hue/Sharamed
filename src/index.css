@@ -1,0 +1,351 @@
+:root {
+  color-scheme: light;
+  --navy: #223645;
+  --navy-deep: #13232f;
+  --navy-darker: #0d1b26;
+  --teal-brand: #0b3c49;
+  --teal-light: #0f5d6e;
+  --crimson: #e12454;
+  --crimson-dark: #c41845;
+  --sage: #8fb569;
+  --sage-dark: #749a4e;
+  --gold: #d4af5a;
+  --body-text: #647589;
+  --ice-bg: #f4f9fd;
+  --border-soft: #e3edf5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--body-text);
+  background: #ffffff;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Poppins', sans-serif;
+  color: var(--navy);
+  margin: 0;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* MediDove-inspired signature icon pill buttons */
+.btn-med-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 28px 8px 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(225, 36, 84, 0.28);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.btn-med-primary:hover {
+  background: var(--sage);
+  box-shadow: 0 12px 28px rgba(143, 181, 105, 0.35);
+  transform: translateY(-2px);
+}
+
+.btn-med-primary .btn-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s ease;
+}
+
+.btn-med-primary:hover .btn-circle {
+  transform: rotate(12deg) scale(1.06);
+}
+
+.btn-med-green {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 28px 8px 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sage);
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(143, 181, 105, 0.3);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.btn-med-green:hover {
+  background: var(--crimson);
+  box-shadow: 0 12px 28px rgba(225, 36, 84, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-med-green .btn-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+}
+
+/* Dark surface glass helper */
+.glass-dark {
+  color-scheme: dark;
+}
+
+.glass-light {
+  color-scheme: light;
+}
+
+/* Animated ambient background orbs for vibrant GlassSurface refraction */
+@keyframes floatOrbSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -24px, 0) scale(1.08);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 26px, 0) scale(0.94);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.animate-orb-1 {
+  animation: floatOrbSlow 11s ease-in-out infinite;
+}
+
+.animate-orb-2 {
+  animation: floatOrbReverse 14s ease-in-out infinite;
+}
+
+.pulse-ring {
+  animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Section heading pattern matching medlives.in */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--crimson);
+  margin-bottom: 10px;
+}
+
+.section-heading {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+
+.section-sub {
+  font-size: 15.5px;
+  color: var(--body-text);
+  max-width: 660px;
+}
+
+/* Top Utility Bar */
+.top-utility-bar {
+  background: var(--ice-bg);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: var(--navy);
+}
+
+.top-utility-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.top-utility-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.top-utility-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.top-utility-item svg {
+  color: var(--crimson);
+}
+
+/* Responsive grids */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 24px;
+}
+
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.9fr 1fr;
+  gap: 36px;
+}
+
+@media (max-width: 1024px) {
+  .hero-grid,
+  .why-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .desktop-nav-links,
+  .desktop-nav-cta {
+    display: none !important;
+  }
+  .mobile-menu-btn {
+    display: inline-flex !important;
+  }
+  .reviews-grid,
+  .stats-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .top-utility-bar {
+    display: none;
+  }
+}
