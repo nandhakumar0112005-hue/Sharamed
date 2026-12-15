@@ -15,11 +15,12 @@ import {
 import GlassSurface from './GlassSurface';
 
 const QUICK_MENU = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about-us' },
-  { label: 'Products', href: '#products' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'Contact', href: '#contact' }
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'products', label: 'Products', href: '#products' },
+  { id: 'gallery', label: 'Gallery', href: '#gallery' },
+  { id: 'reviews', label: 'Reviews', href: '#reviews' },
+  { id: 'contact', label: 'Contact', href: '#contact' }
 ];
 
 const PRODUCT_LINES = [
@@ -31,7 +32,7 @@ const PRODUCT_LINES = [
   'Dental Care'
 ];
 
-export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
+export default function ContactAndFooter({ prefilledProduct, onOpenLogo, onNavigate, showContact = true }) {
   const [form, setForm] = useState({
     YourName: '',
     YourEmail: '',
@@ -59,11 +60,11 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
 
   return (
     <>
-      {/* Contact Us Section — Exact structure & details from medlives.in/contact/ */}
+      {showContact && (
       <section
         id="contact"
         style={{
-          padding: '84px 0 0',
+          padding: '72px 0 0',
           background: '#f4f9fd'
         }}
       >
@@ -78,7 +79,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
             }}
           >
             <motion.a
-              href="mailto:medlivespharmacy@gmail.com"
+              href="mailto:sharamedpharmacy@gmail.com"
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -91,6 +92,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
                 height="100%"
                 borderRadius={22}
                 blur={10}
+                refraction={false}
                 displace={0.35}
                 backgroundOpacity={0.86}
                 className="glass-light"
@@ -118,7 +120,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
                     Mail Here
                   </h3>
                   <p style={{ margin: 0, fontSize: 15, color: '#647589', wordBreak: 'break-word' }}>
-                    medlivespharmacy@gmail.com
+                    sharamedpharmacy@gmail.com
                   </p>
                 </div>
               </GlassSurface>
@@ -136,6 +138,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
                 height="100%"
                 borderRadius={22}
                 blur={10}
+                refraction={false}
                 displace={0.35}
                 backgroundOpacity={0.86}
                 className="glass-light"
@@ -183,6 +186,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
                 height="100%"
                 borderRadius={22}
                 blur={10}
+                refraction={false}
                 displace={0.35}
                 backgroundOpacity={0.86}
                 className="glass-light"
@@ -236,7 +240,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55 }}
             style={{
               position: 'relative',
@@ -267,7 +271,8 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
               width="100%"
               height="auto"
               borderRadius={22}
-              blur={12}
+              blur={10}
+              refraction={false}
               displace={0.45}
               backgroundOpacity={0.12}
               className="glass-dark"
@@ -394,6 +399,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
           />
         </div>
       </section>
+      )}
 
       {/* Dark Navy Footer matching medlives.in (#13232F & #0d1b26) with Sharamed WebP logo */}
       <footer style={{ background: '#13232f', color: 'rgba(255,255,255,0.78)', paddingTop: 68 }}>
@@ -431,7 +437,7 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
                 </div>
               </div>
               <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7 }}>
-                At MedLives, we are dedicated to providing a convenient and reliable online pharmacy experience, bringing high-quality medications and healthcare products directly to your doorstep. Our mission is to ensure that our customers have access to a wide range of pharmaceuticals and health-related products, all while enjoying the ease and comfort of online shopping..
+                Trusted online pharmacy delivering lab-verified medications safely and discreetly to your doorstep worldwide.
               </p>
             </div>
 
@@ -440,9 +446,13 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
               <h3 style={{ color: '#ffffff', fontSize: 18, marginBottom: 18 }}>Quick Menu</h3>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                 {QUICK_MENU.map(link => (
-                  <li key={link.label}>
+                  <li key={link.id}>
                     <a
                       href={link.href}
+                      onClick={e => {
+                        e.preventDefault();
+                        onNavigate?.(link.id);
+                      }}
                       style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14 }}
                     >
                       {link.label}
@@ -458,7 +468,14 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                 {PRODUCT_LINES.map(cat => (
                   <li key={cat}>
-                    <a href="#products" style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14 }}>
+                    <a
+                      href="#products"
+                      onClick={e => {
+                        e.preventDefault();
+                        onNavigate?.('products');
+                      }}
+                      style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14 }}
+                    >
                       {cat}
                     </a>
                   </li>
@@ -472,11 +489,11 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
               <div style={{ display: 'grid', gap: 12, fontSize: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Mail size={16} style={{ color: '#e12454', flexShrink: 0 }} />
-                  <span>medlivespharmacy@gmail.com</span>
+                  <span>sharamedpharmacy@gmail.com</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Globe size={16} style={{ color: '#8fb569', flexShrink: 0 }} />
-                  <span>medlives.in</span>
+                  <span>sharamed.in</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <MapPin size={16} style={{ color: '#d4af5a', flexShrink: 0 }} />
@@ -507,7 +524,11 @@ export default function ContactAndFooter({ prefilledProduct, onOpenLogo }) {
           >
             <span>Copyright ©{new Date().getFullYear()} Sharamed Online Pharmacy. All Rights Reserved.</span>
             <a
-              href="#home"
+              href="#top"
+              onClick={e => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               aria-label="Scroll back to top"
               style={{
                 display: 'inline-flex',

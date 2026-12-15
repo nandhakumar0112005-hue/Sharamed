@@ -40,7 +40,7 @@ const STATS = [
     value: 58,
     suffix: 'k+',
     title: 'Successful Deliveries',
-    desc: 'Committed to timely, discreet, and tamper-safe doorstep delivery worldwide.',
+    desc: 'Discreet, tracked doorstep delivery worldwide.',
     accent: '#e12454'
   },
   {
@@ -48,7 +48,7 @@ const STATS = [
     value: 4809,
     suffix: '+',
     title: 'Satisfied Customers',
-    desc: 'Thousands of repeat clients rely on our verified pharmaceutical service.',
+    desc: 'Repeat clients trusting our verified service.',
     accent: '#8fb569'
   },
   {
@@ -56,7 +56,7 @@ const STATS = [
     value: 100,
     suffix: '%',
     title: 'Lab-Tested Quality',
-    desc: 'Every batch is sourced from WHO-GMP & certified pharmaceutical manufacturers.',
+    desc: 'Sourced only from WHO-GMP certified labs.',
     accent: '#0b3c49'
   },
   {
@@ -64,12 +64,12 @@ const STATS = [
     value: 24,
     suffix: '/7',
     title: 'Dedicated Care Desk',
-    desc: 'Fast, responsive order guidance and shipment tracking around the clock.',
+    desc: 'Fast order help & live shipment tracking.',
     accent: '#d4af5a'
   }
 ];
 
-export default function StatsAndTrust() {
+export default function StatsAndTrust({ onNavigate }) {
   return (
     <section
       id="about"
@@ -89,7 +89,7 @@ export default function StatsAndTrust() {
                 key={stat.title}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
                 whileHover={{ y: -6 }}
               >
@@ -97,7 +97,8 @@ export default function StatsAndTrust() {
                   width="100%"
                   height="100%"
                   borderRadius={22}
-                  blur={12}
+                  blur={10}
+                  refraction={false}
                   displace={0.35}
                   backgroundOpacity={0.85}
                   distortionScale={-110}
@@ -149,7 +150,7 @@ export default function StatsAndTrust() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.6 }}
           style={{
             marginTop: 52,
@@ -193,7 +194,8 @@ export default function StatsAndTrust() {
             width="100%"
             height="auto"
             borderRadius={22}
-            blur={12}
+            blur={10}
+            refraction={false}
             displace={0.5}
             backgroundOpacity={0.12}
             distortionScale={-140}
@@ -233,19 +235,23 @@ export default function StatsAndTrust() {
                     marginBottom: 10
                   }}
                 >
-                  Trust Us To Be There To Help All & Make Things Well Again.
+                  Authentic Meds. Delivered Safely Worldwide.
                 </h2>
                 <p style={{ color: 'rgba(235, 245, 250, 0.85)', margin: 0, fontSize: 15 }}>
-                  At Sharamed, our mission is to ensure every patient receives verified, quality-controlled pharmaceutical products with transparent packaging inspection and dependable doorstep care.
+                  Lab-verified medications, transparent product inspection, and fast discreet doorstep delivery.
                 </p>
               </div>
 
-              <a href="#products" className="btn-med-primary">
+              <button
+                type="button"
+                onClick={() => onNavigate?.('products')}
+                className="btn-med-primary"
+              >
                 <span className="btn-circle">
                   <ShieldCheck size={17} />
                 </span>
                 <span>Explore Catalog</span>
-              </a>
+              </button>
             </div>
           </GlassSurface>
         </motion.div>

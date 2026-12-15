@@ -24,6 +24,23 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overscroll-behavior-y: contain;
+}
+
+/* Hide visible scrollbars globally while preserving smooth scrolling */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -192,15 +209,130 @@ img {
 }
 
 .animate-orb-1 {
+  will-change: transform;
   animation: floatOrbSlow 11s ease-in-out infinite;
 }
 
 .animate-orb-2 {
+  will-change: transform;
   animation: floatOrbReverse 14s ease-in-out infinite;
 }
 
 .pulse-ring {
+  will-change: transform, opacity;
   animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Pure GPU compositor keyframes for About & Reviews Partner Logos (zero main-thread lag) */
+@keyframes partnerJumpShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(-5px, -15px, 0) rotate(-4deg);
+  }
+  40% {
+    transform: translate3d(5px, 0, 0) rotate(4deg);
+  }
+  60% {
+    transform: translate3d(-4px, -8px, 0) rotate(-2.5deg);
+  }
+  80% {
+    transform: translate3d(4px, 0, 0) rotate(2.5deg);
+  }
+}
+
+@keyframes partnerShadowSync {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(1);
+    opacity: 0.88;
+  }
+  20% {
+    transform: translate3d(-4px, 0, 0) scaleX(0.68);
+    opacity: 0.42;
+  }
+  40% {
+    transform: translate3d(4px, 0, 0) scaleX(1);
+    opacity: 0.88;
+  }
+  60% {
+    transform: translate3d(-3px, 0, 0) scaleX(0.84);
+    opacity: 0.58;
+  }
+  80% {
+    transform: translate3d(3px, 0, 0) scaleX(1);
+    opacity: 0.88;
+  }
+}
+
+@keyframes aboutFloatY {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes aboutSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aboutGlintSweep {
+  0%,
+  65% {
+    transform: translate3d(-150%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.partner-logo-anim {
+  will-change: transform;
+  animation: partnerJumpShake 3.3s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.partner-logo-card:hover .partner-logo-anim {
+  transform: translate3d(0, -14px, 0) scale(1.07);
+}
+
+.partner-shadow-anim {
+  will-change: transform, opacity;
+  animation: partnerShadowSync 3.3s ease-in-out infinite;
+}
+
+.about-float-y {
+  will-change: transform;
+  animation: aboutFloatY 4.2s ease-in-out infinite;
+}
+
+.about-spin-slow {
+  will-change: transform;
+  animation: aboutSpinSlow 24s linear infinite;
+}
+
+.about-glint-sweep {
+  will-change: transform, opacity;
+  animation: aboutGlintSweep 4.8s ease-in-out infinite;
+}
+
+.gpu-anim-paused {
+  animation-play-state: paused !important;
 }
 
 /* Section heading pattern matching medlives.in */

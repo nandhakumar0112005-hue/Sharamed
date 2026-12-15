@@ -23,7 +23,7 @@ export default function GlobalCoverage() {
           </span>
           <h2 className="section-heading">Our Countries</h2>
           <p className="section-sub" style={{ margin: '0 auto' }}>
-            Fast, discreet, customs-cleared express courier routes connecting our verified dispensaries to major destinations worldwide.
+            Fast, discreet, customs-cleared express courier routes connecting major global destinations.
           </p>
         </div>
 
@@ -189,6 +189,7 @@ export default function GlobalCoverage() {
               borderRadius={18}
               blur={12}
               displace={0.4}
+              refraction={false}
               backgroundOpacity={0.14}
               className="glass-dark"
               style={{ border: '1px solid rgba(255,255,255,0.2)' }}

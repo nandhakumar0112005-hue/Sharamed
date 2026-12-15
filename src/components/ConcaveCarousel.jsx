@@ -9,6 +9,7 @@ export default function ConcaveCarousel({ items = [], onSelectItem }) {
   const stageRef = useRef(null);
   const offsetRef = useRef(0);
   const velocityRef = useRef(0);
+  const isVisibleRef = useRef(true);
   const dragRef = useRef({
     active: false,
     startX: 0,
@@ -30,7 +31,21 @@ export default function ConcaveCarousel({ items = [], onSelectItem }) {
     img.src = url;
   };
 
-  // Animation & inertia loop
+  // Pause 60fps 3D gallery loop whenever scrolled away from viewport
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    const io = new IntersectionObserver(
+      entries => {
+        isVisibleRef.current = entries.some(entry => entry.isIntersecting);
+      },
+      { rootMargin: '220px 0px' }
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, []);
+
+  // Animation & inertia loop (only ticks when gallery is near/in viewport)
   useEffect(() => {
     if (!count) return undefined;
     let rafId = 0;
@@ -40,17 +55,19 @@ export default function ConcaveCarousel({ items = [], onSelectItem }) {
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
 
-      if (!dragRef.current.active) {
+      if (isVisibleRef.current && !document.hidden && !dragRef.current.active) {
         if (Math.abs(velocityRef.current) > 0.0008) {
           offsetRef.current += velocityRef.current * dt;
           velocityRef.current *= Math.pow(0.05, dt);
+          offsetRef.current = ((offsetRef.current % count) + count) % count;
+          setRenderTick(t => (t + 1) % 100000);
         } else if (!paused && hoveredIdx === -1) {
           offsetRef.current += dt * 0.42;
+          offsetRef.current = ((offsetRef.current % count) + count) % count;
+          setRenderTick(t => (t + 1) % 100000);
         }
       }
 
-      offsetRef.current = ((offsetRef.current % count) + count) % count;
-      setRenderTick(t => (t + 1) % 100000);
       rafId = requestAnimationFrame(loop);
     };
 
@@ -58,17 +75,24 @@ export default function ConcaveCarousel({ items = [], onSelectItem }) {
     return () => cancelAnimationFrame(rafId);
   }, [count, paused, hoveredIdx]);
 
-  // Smooth mouse-wheel & trackpad scroll control directly on the 3D gallery stage
+  // Smooth wheel response without blocking normal vertical page scrolling
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !count) return undefined;
 
     const handleWheel = e => {
-      e.preventDefault();
-      const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      const clamped = Math.max(-180, Math.min(180, rawDelta));
-      offsetRef.current = ((offsetRef.current + clamped * 0.0038) % count + count) % count;
-      velocityRef.current = Math.max(-9, Math.min(9, velocityRef.current + clamped * 0.032));
+      const isHorizontalIntent = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const rawDelta = isHorizontalIntent ? (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) : e.deltaY;
+      const clamped = Math.max(-160, Math.min(160, rawDelta));
+
+      if (isHorizontalIntent) {
+        e.preventDefault();
+        offsetRef.current = ((offsetRef.current + clamped * 0.0038) % count + count) % count;
+        velocityRef.current = Math.max(-9, Math.min(9, velocityRef.current + clamped * 0.032));
+      } else {
+        // Gentle spin while allowing vertical page scroll to stay silky-smooth
+        velocityRef.current = Math.max(-4.5, Math.min(4.5, velocityRef.current + clamped * 0.014));
+      }
     };
 
     stage.addEventListener('wheel', handleWheel, { passive: false });
@@ -252,16 +276,12 @@ export default function ConcaveCarousel({ items = [], onSelectItem }) {
                   opacity: edgeFade,
                   transformStyle: 'preserve-3d',
                   transform: `translate3d(${x.toFixed(2)}px, ${isHovered ? -8 : 0}px, ${z.toFixed(2)}px) rotateY(${rotateYDeg.toFixed(2)}deg) scale(${cardScale})`,
-                  border: isHovered
-                    ? '2px solid #f3d485'
-                    : isCenter
-                      ? '1.5px solid rgba(94, 234, 212, 0.65)'
-                      : '1px solid rgba(255, 255, 255, 0.22)',
+                  border: 'none',
                   boxShadow: isHovered
-                    ? '0 24px 52px rgba(0, 0, 0, 0.6), 0 0 24px rgba(243, 212, 133, 0.28)'
+                    ? '0 24px 52px rgba(0, 0, 0, 0.6), 0 0 28px rgba(243, 212, 133, 0.28)'
                     : '0 18px 40px rgba(4, 18, 26, 0.52)',
                   background: '#081e29',
-                  transition: 'border-color 0.2s ease, box-shadow 0.25s ease'
+                  transition: 'box-shadow 0.25s ease'
                 }}
               >
                 <img

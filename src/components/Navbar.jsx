@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, ShieldCheck, ArrowRight, Menu, X, Images } from 'lucide-react';
-import GlassSurface from './GlassSurface';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
@@ -25,9 +24,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
   const handleNav = id => {
     setMobileOpen(false);
     onNavigate(id);
-    const targetId = id === 'about' ? 'about-us' : id;
-    const el = document.getElementById(targetId) || document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -36,9 +33,9 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
       <div className="top-utility-bar">
         <div className="container top-utility-inner">
           <div className="top-utility-links">
-            <a href="mailto:medlivespharmacy@gmail.com" className="top-utility-item">
+            <a href="mailto:sharamedpharmacy@gmail.com" className="top-utility-item">
               <Mail size={14} />
-              <span>medlivespharmacy@gmail.com</span>
+              <span>sharamedpharmacy@gmail.com</span>
             </a>
             <span className="top-utility-item">
               <MapPin size={14} />
@@ -54,52 +51,33 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
         </div>
       </div>
 
-      {/* Floating Sticky ReactBits GlassSurface Navbar */}
+      {/* Sticky Transparent Navbar (no glass/blur effect) */}
       <header
         style={{
           position: 'sticky',
-          top: scrolled ? 10 : 0,
+          top: 0,
           zIndex: 60,
-          padding: scrolled ? '0 16px' : '0',
-          transition: 'padding 0.3s ease, top 0.3s ease'
+          background: scrolled
+            ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.42) 100%)'
+            : 'transparent',
+          borderBottom: scrolled
+            ? '1px solid rgba(11, 60, 73, 0.08)'
+            : '1px solid rgba(227, 237, 245, 0.45)',
+          transition: 'background 0.3s ease, border-color 0.3s ease'
         }}
       >
-        <div className="container" style={{ padding: scrolled ? 0 : '0 20px' }}>
-          <GlassSurface
-            width="100%"
-            height="auto"
-            borderRadius={scrolled ? 22 : 0}
-            borderWidth={0.05}
-            brightness={62}
-            opacity={0.94}
-            blur={14}
-            displace={0.45}
-            backgroundOpacity={scrolled ? 0.62 : 0.85}
-            saturation={1.35}
-            distortionScale={-140}
-            redOffset={0}
-            greenOffset={8}
-            blueOffset={16}
-            className="glass-light"
+        <div className="container" style={{ padding: '0 20px' }}>
+          <nav
+            aria-label="Primary Navigation"
             style={{
-              boxShadow: scrolled
-                ? '0 16px 40px rgba(11, 60, 73, 0.14)'
-                : '0 4px 20px rgba(19, 35, 47, 0.06)',
-              border: scrolled ? '1px solid rgba(255, 255, 255, 0.65)' : 'none',
-              borderBottom: '1px solid rgba(227, 237, 245, 0.85)'
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 16,
+              padding: '8px 0'
             }}
           >
-            <nav
-              aria-label="Primary Navigation"
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 16,
-                padding: '6px 14px'
-              }}
-            >
               {/* Brand Logo (clickable to zoom in lightbox too!) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <motion.button
@@ -107,7 +85,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={onOpenLogo}
-                  title="Click to inspect Sharamed emblem"
+                  title="Open Sharamed Loader & return to current page"
                   style={{
                     border: '2px solid rgba(212, 175, 90, 0.5)',
                     padding: 0,
@@ -239,8 +217,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
                   {mobileOpen ? <X size={20} /> : <Menu size={20} />}
                 </button>
               </div>
-            </nav>
-          </GlassSurface>
+          </nav>
         </div>
 
         {/* Mobile Drawer */}
@@ -252,8 +229,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenLogo }) {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.22 }}
               style={{
-                background: 'rgba(255, 255, 255, 0.96)',
-                backdropFilter: 'blur(16px)',
+                background: 'rgba(255, 255, 255, 0.94)',
                 borderBottom: '1px solid #e3edf5',
                 padding: '16px 20px 22px',
                 boxShadow: '0 18px 36px rgba(19, 35, 47, 0.12)'

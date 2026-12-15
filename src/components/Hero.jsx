@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { ArrowRight, ShieldCheck, Sparkles, ZoomIn } from 'lucide-react';
 import GlassSurface from './GlassSurface';
 import { PRODUCTS } from '../data/catalog';
@@ -503,16 +503,20 @@ function NetworkGlobeCanvas() {
 
 export default function Hero({ onOpenImage, onScrollTo }) {
   const [ statusIdx, setStatusIdx ] = useState(0);
+  const heroRef = useRef(null);
+  const isHeroVisible = useInView(heroRef, { margin: '150px 0px' });
 
   useEffect(() => {
+    if (!isHeroVisible) return undefined;
     const timer = setInterval(() => {
       setStatusIdx(prev => (prev + 1) % TRUST_STATUS.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, []);
+  }, [ isHeroVisible ]);
 
   return (
     <section
+      ref={heroRef}
       id="home"
       style={{
         position: 'relative',
@@ -617,7 +621,7 @@ export default function Hero({ onOpenImage, onScrollTo }) {
                 }}
               >
                 <motion.span
-                  animate={{ rotate: [ 0, 14, -14, 0 ], scale: [ 1, 1.15, 1 ] }}
+                  animate={isHeroVisible ? { rotate: [ 0, 14, -14, 0 ], scale: [ 1, 1.15, 1 ] } : false}
                   transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
                   style={{ display: 'inline-flex' }}
                 >
@@ -646,7 +650,7 @@ export default function Hero({ onOpenImage, onScrollTo }) {
             Sharamed Online
             <br />
             <motion.span
-              animate={{ backgroundPosition: [ '0% 50%', '100% 50%', '0% 50%' ] }}
+              animate={isHeroVisible ? { backgroundPosition: [ '0% 50%', '100% 50%', '0% 50%' ] } : false}
               transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
               style={{
                 background: 'linear-gradient(90deg, #f3d485 0%, #8fb569 50%, #f3d485 100%)',
@@ -667,14 +671,14 @@ export default function Hero({ onOpenImage, onScrollTo }) {
             style={{
               fontSize: 16.5,
               color: 'rgba(229, 242, 248, 0.88)',
-              lineHeight: 1.68,
-              maxWidth: 520,
+              lineHeight: 1.65,
+              maxWidth: 500,
               marginBottom: 32
             }}
           >
-            We are always ready to bring{' '}
-            <strong style={{ color: '#ffffff' }}>high-quality, pharma-grade tested medications</strong>{' '}
-            directly to your doorstep with discreet packaging and tracked express dispatch.
+            Genuine,{' '}
+            <strong style={{ color: '#ffffff' }}>lab-tested medications</strong>{' '}
+            delivered straight to your doorstep — discreet packaging with tracked global dispatch.
           </motion.p>
 
           {/* Dual Animated Pill Buttons */}

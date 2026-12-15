@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ZoomIn, Sparkles, Grid, LayoutGrid, CheckCircle2 } from 'lucide-react';
+import { useState, useMemo, useRef } from 'react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { Search, ZoomIn, Sparkles, Grid, LayoutGrid, CheckCircle2, ArrowRight } from 'lucide-react';
 import GlassSurface from './GlassSurface';
 import ConcaveCarousel from './ConcaveCarousel';
 import { CATEGORIES, PRODUCTS } from '../data/catalog';
@@ -27,16 +27,15 @@ export default function ProductCatalog({ onOpenImage }) {
   const visibleProducts = showAllCatalog ? filteredProducts : filteredProducts.slice(0, 12);
 
   return (
-    <>
-      {/* Main Filterable Product Catalog Section */}
-      <section
-        id="products"
-        style={{
-          padding: '84px 0',
-          background: '#ffffff',
-          position: 'relative'
-        }}
-      >
+    <section
+      id="products"
+      style={{
+        padding: '72px 0 84px',
+        background: '#ffffff',
+        position: 'relative',
+        minHeight: '72vh'
+      }}
+    >
         <div className="container">
           <div
             style={{
@@ -54,7 +53,7 @@ export default function ProductCatalog({ onOpenImage }) {
               </span>
               <h2 className="section-heading">Our Pharmaceutical Products</h2>
               <p className="section-sub" style={{ margin: 0 }}>
-                Click any product image to view high-resolution packaging, batch seals, and formulation details.
+                Filter or search {PRODUCTS.length} verified products — click any photo to inspect specs &amp; packaging.
               </p>
             </div>
 
@@ -191,191 +190,18 @@ export default function ProductCatalog({ onOpenImage }) {
               </button>
             </div>
           ) : (
-            <motion.div layout className="products-grid">
+            <div className="products-grid" style={{ perspective: 1100 }}>
               <AnimatePresence>
                 {visibleProducts.map((product, idx) => (
-                  <motion.article
-                    layout
+                  <ProductCard
                     key={product.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.35, delay: Math.min(idx * 0.03, 0.3) }}
-                    whileHover={{ y: -6 }}
-                    style={{
-                      borderRadius: 22,
-                      background: '#ffffff',
-                      border: '1px solid #e3edf5',
-                      boxShadow: '0 10px 30px rgba(19, 35, 47, 0.06)',
-                      overflow: 'hidden',
-                      display: 'flex',
-                      flexDirection: 'column'
-                    }}
-                  >
-                    {/* Clickable Image Area */}
-                    <div
-                      onClick={() => onOpenImage(product)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={e => e.key === 'Enter' && onOpenImage(product)}
-                      aria-label={`Inspect ${product.name} photo`}
-                      style={{
-                        position: 'relative',
-                        height: 225,
-                        overflow: 'hidden',
-                        background: '#0b2532',
-                        cursor: 'zoom-in'
-                      }}
-                    >
-                      <motion.img
-                        src={product.thumb || product.image}
-                        alt={product.alt}
-                        loading="lazy"
-                        decoding="async"
-                        onMouseEnter={() => {
-                          const img = new Image();
-                          img.src = product.image;
-                        }}
-                        whileHover={{ scale: 1.07 }}
-                        transition={{ duration: 0.4 }}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover'
-                        }}
-                      />
-
-                      {/* Top Badge */}
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: 12,
-                          left: 12,
-                          padding: '5px 11px',
-                          borderRadius: 999,
-                          background: 'rgba(11, 60, 73, 0.85)',
-                          backdropFilter: 'blur(8px)',
-                          color: '#f3d485',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          border: '1px solid rgba(212, 175, 90, 0.35)'
-                        }}
-                      >
-                        {product.badge}
-                      </span>
-
-                      {/* Strength Pill */}
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: 12,
-                          right: 12,
-                          padding: '5px 10px',
-                          borderRadius: 999,
-                          background: 'rgba(225, 36, 84, 0.9)',
-                          color: '#ffffff',
-                          fontSize: 11,
-                          fontWeight: 600
-                        }}
-                      >
-                        {product.strength}
-                      </span>
-
-                      {/* Bottom Glass Zoom Prompt */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          bottom: 10,
-                          right: 10,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '6px 12px',
-                          borderRadius: 999,
-                          background: 'rgba(255, 255, 255, 0.9)',
-                          backdropFilter: 'blur(8px)',
-                          color: '#0b3c49',
-                          fontSize: 11.5,
-                          fontWeight: 600,
-                          boxShadow: '0 6px 16px rgba(0,0,0,0.18)'
-                        }}
-                      >
-                        <ZoomIn size={13} /> Click to View
-                      </div>
-                    </div>
-
-                    {/* Card Details */}
-                    <div
-                      style={{
-                        padding: '18px 18px 20px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        flex: 1
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: 11.5,
-                          fontWeight: 600,
-                          color: '#8fb569',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.8px',
-                          marginBottom: 4
-                        }}
-                      >
-                        {product.category}
-                      </div>
-                      <h3 style={{ fontSize: 17, fontWeight: 700, color: '#223645', marginBottom: 6 }}>
-                        {product.name}
-                      </h3>
-                      <p style={{ fontSize: 13.5, color: '#647589', margin: '0 0 12px', flex: 1 }}>
-                        {product.description}
-                      </p>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          fontSize: 12,
-                          color: '#0b3c49',
-                          padding: '8px 10px',
-                          borderRadius: 10,
-                          background: '#f4f9fd',
-                          marginBottom: 14
-                        }}
-                      >
-                        <span>{product.manufacturer}</span>
-                        <strong>{product.packInfo}</strong>
-                      </div>
-
-                      <div style={{ display: 'flex' }}>
-                        <button
-                          type="button"
-                          onClick={() => onOpenImage(product)}
-                          style={{
-                            width: '100%',
-                            padding: '10px 14px',
-                            borderRadius: 12,
-                            border: 'none',
-                            background: '#0b3c49',
-                            color: '#ffffff',
-                            fontSize: 13,
-                            fontWeight: 600,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 6
-                          }}
-                        >
-                          <ZoomIn size={14} /> View Product Details
-                        </button>
-                      </div>
-                    </div>
-                  </motion.article>
+                    product={product}
+                    idx={idx}
+                    onOpenImage={onOpenImage}
+                  />
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </div>
           )}
 
           {/* Toggle Show All */}
@@ -399,63 +225,350 @@ export default function ProductCatalog({ onOpenImage }) {
           )}
         </div>
       </section>
+  );
+}
 
-      {/* Full Clickable Photo Showcase Gallery (Every Image Clickable!) */}
-      <section
-        id="gallery"
+export function GallerySection({ onOpenImage }) {
+  return (
+    <section
+      id="gallery"
+      style={{
+        position: 'relative',
+        padding: '72px 0 84px',
+        minHeight: '76vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #092431 0%, #0d3a48 60%, #174b5b 100%)',
+        overflow: 'hidden'
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="animate-orb-2"
+        style={{
+          position: 'absolute',
+          top: '-12%',
+          right: '-6%',
+          width: 420,
+          height: 420,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(225, 36, 84, 0.34), transparent 70%)'
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="animate-orb-1"
+        style={{
+          position: 'absolute',
+          bottom: '-10%',
+          left: '-5%',
+          width: 380,
+          height: 380,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(143, 181, 105, 0.3), transparent 70%)'
+        }}
+      />
+
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <span className="section-eyebrow" style={{ color: '#f3d485' }}>
+            <CheckCircle2 size={14} /> 3D Concave Gallery Wall
+          </span>
+          <h2 className="section-heading" style={{ color: '#ffffff' }}>
+            Product Photo Gallery
+          </h2>
+          <p className="section-sub" style={{ color: 'rgba(229, 242, 248, 0.84)', margin: '0 auto' }}>
+            Drag or spin through all {PRODUCTS.length} product packs — click any photo to inspect details.
+          </p>
+        </div>
+      </div>
+
+      {/* Frameless Full-Width 3D Concave Carousel */}
+      <div style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+        <ConcaveCarousel items={PRODUCTS} onSelectItem={onOpenImage} />
+      </div>
+    </section>
+  );
+}
+
+function ProductCard({ product, idx, onOpenImage }) {
+  const cardRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5.5, -5.5]), { stiffness: 260, damping: 24 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6.5, 6.5]), { stiffness: 260, damping: 24 });
+
+  const handlePointerMove = e => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handlePointerEnter = () => {
+    setHovered(true);
+    if (product.image) {
+      const img = new Image();
+      img.src = product.image;
+    }
+  };
+
+  const handlePointerLeave = () => {
+    setHovered(false);
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  return (
+    <motion.article
+      ref={cardRef}
+      initial={{ opacity: 0, y: 26, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{
+        duration: 0.45,
+        delay: (idx % 4) * 0.055,
+        ease: [0.22, 1, 0.36, 1]
+      }}
+      whileHover={{ y: -8 }}
+      onPointerMove={handlePointerMove}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: 'preserve-3d',
+        borderRadius: 22,
+        background: '#ffffff',
+        border: hovered ? '1px solid rgba(212, 175, 90, 0.72)' : '1px solid #e3edf5',
+        boxShadow: hovered
+          ? '0 24px 48px rgba(11, 60, 73, 0.16), 0 0 24px rgba(212, 175, 90, 0.16)'
+          : '0 10px 30px rgba(19, 35, 47, 0.06)',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        willChange: 'transform',
+        transition: 'border-color 0.25s ease, box-shadow 0.3s ease'
+      }}
+    >
+      {/* Clickable Image Area with Smooth Zoom & Sheen Sweep */}
+      <div
+        onClick={() => onOpenImage(product)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={e => e.key === 'Enter' && onOpenImage(product)}
+        aria-label={`Inspect ${product.name} photo`}
         style={{
           position: 'relative',
-          padding: '84px 0',
-          background: 'linear-gradient(135deg, #092431 0%, #0d3a48 60%, #174b5b 100%)',
-          overflow: 'hidden'
+          height: 225,
+          overflow: 'hidden',
+          background: '#0b2532',
+          cursor: 'zoom-in'
+        }}
+      >
+        <motion.img
+          src={product.thumb || product.image}
+          alt={product.alt}
+          loading="lazy"
+          decoding="async"
+          animate={{ scale: hovered ? 1.09 : 1 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            willChange: 'transform'
+          }}
+        />
+
+        {/* Glossy Light Sheen Sweep on Card Hover */}
+        <motion.div
+          aria-hidden="true"
+          animate={hovered ? { x: ['-130%', '165%'], opacity: [0, 0.75, 0] } : { x: '-130%', opacity: 0 }}
+          transition={{ duration: 0.75, ease: 'easeInOut' }}
+          style={{
+            position: 'absolute',
+            top: '-20%',
+            bottom: '-20%',
+            left: 0,
+            width: '45%',
+            transform: 'skewX(-22deg)',
+            background:
+              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 100%)',
+            pointerEvents: 'none'
+          }}
+        />
+
+        {/* Subtle Bottom Vignette */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: hovered
+              ? 'linear-gradient(to top, rgba(7, 30, 41, 0.62) 0%, transparent 52%)'
+              : 'linear-gradient(to top, rgba(7, 30, 41, 0.32) 0%, transparent 40%)',
+            transition: 'background 0.3s ease',
+            pointerEvents: 'none'
+          }}
+        />
+
+        {/* Top Badge */}
+        <motion.span
+          animate={{ y: hovered ? -2 : 0 }}
+          transition={{ duration: 0.25 }}
+          style={{
+            position: 'absolute',
+            top: 12,
+            left: 12,
+            padding: '5px 11px',
+            borderRadius: 999,
+            background: 'rgba(11, 60, 73, 0.86)',
+            backdropFilter: 'blur(8px)',
+            color: '#f3d485',
+            fontSize: 11,
+            fontWeight: 600,
+            border: '1px solid rgba(212, 175, 90, 0.38)'
+          }}
+        >
+          {product.badge}
+        </motion.span>
+
+        {/* Strength Pill */}
+        <motion.span
+          animate={{ scale: hovered ? 1.07 : 1 }}
+          transition={{ duration: 0.25 }}
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            padding: '5px 10px',
+            borderRadius: 999,
+            background: 'rgba(225, 36, 84, 0.92)',
+            color: '#ffffff',
+            fontSize: 11,
+            fontWeight: 600,
+            boxShadow: hovered ? '0 6px 14px rgba(225, 36, 84, 0.38)' : 'none'
+          }}
+        >
+          {product.strength}
+        </motion.span>
+
+        {/* Bottom Glass Zoom Prompt */}
+        <motion.div
+          animate={{
+            y: hovered ? -3 : 0,
+            scale: hovered ? 1.05 : 1,
+            backgroundColor: hovered ? '#f3d485' : 'rgba(255, 255, 255, 0.92)'
+          }}
+          transition={{ duration: 0.25 }}
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            right: 10,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '6px 12px',
+            borderRadius: 999,
+            backdropFilter: 'blur(8px)',
+            color: '#0b3c49',
+            fontSize: 11.5,
+            fontWeight: 700,
+            boxShadow: '0 6px 16px rgba(0,0,0,0.22)'
+          }}
+        >
+          <ZoomIn size={13} /> Click to View
+        </motion.div>
+      </div>
+
+      {/* Card Details */}
+      <div
+        style={{
+          padding: '18px 18px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1
         }}
       >
         <div
-          aria-hidden="true"
-          className="animate-orb-2"
           style={{
-            position: 'absolute',
-            top: '-12%',
-            right: '-6%',
-            width: 420,
-            height: 420,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(225, 36, 84, 0.34), transparent 70%)'
+            fontSize: 11.5,
+            fontWeight: 600,
+            color: '#8fb569',
+            textTransform: 'uppercase',
+            letterSpacing: '0.8px',
+            marginBottom: 4
           }}
-        />
+        >
+          {product.category}
+        </div>
+        <h3 style={{ fontSize: 17, fontWeight: 700, color: '#223645', marginBottom: 6 }}>
+          {product.name}
+        </h3>
+        <p style={{ fontSize: 13.5, color: '#647589', margin: '0 0 12px', flex: 1 }}>
+          {product.description}
+        </p>
+
         <div
-          aria-hidden="true"
-          className="animate-orb-1"
           style={{
-            position: 'absolute',
-            bottom: '-10%',
-            left: '-5%',
-            width: 380,
-            height: 380,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(143, 181, 105, 0.3), transparent 70%)'
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: 12,
+            color: '#0b3c49',
+            padding: '8px 10px',
+            borderRadius: 10,
+            background: hovered ? '#edf6fc' : '#f4f9fd',
+            transition: 'background 0.25s ease',
+            marginBottom: 14
           }}
-        />
-
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <span className="section-eyebrow" style={{ color: '#f3d485' }}>
-              <CheckCircle2 size={14} /> 3D Concave Curved Gallery Wall
-            </span>
-            <h2 className="section-heading" style={{ color: '#ffffff' }}>
-              Interactive Product Image Gallery
-            </h2>
-            <p className="section-sub" style={{ color: 'rgba(229, 242, 248, 0.84)', margin: '0 auto' }}>
-              All {PRODUCTS.length} verified stock photographs curving around you — scroll or drag to explore, and click any product image to view its details.
-            </p>
-          </div>
+        >
+          <span>{product.manufacturer}</span>
+          <strong>{product.packInfo}</strong>
         </div>
 
-        {/* Frameless Full-Width 3D Concave Carousel */}
-        <div style={{ position: 'relative', zIndex: 2, width: '100%' }}>
-          <ConcaveCarousel items={PRODUCTS} onSelectItem={onOpenImage} />
+        <div style={{ display: 'flex' }}>
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onOpenImage(product)}
+            style={{
+              width: '100%',
+              padding: '10px 14px',
+              borderRadius: 12,
+              border: 'none',
+              background: hovered
+                ? 'linear-gradient(90deg, #0b3c49 0%, #e12454 100%)'
+                : '#0b3c49',
+              color: '#ffffff',
+              fontSize: 13,
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+              boxShadow: hovered ? '0 10px 22px rgba(225, 36, 84, 0.25)' : 'none',
+              transition: 'background 0.3s ease, box-shadow 0.3s ease'
+            }}
+          >
+            <ZoomIn size={14} />
+            <span>View Product Details</span>
+            <motion.span
+              animate={{ x: hovered ? 3 : 0 }}
+              transition={{ duration: 0.25 }}
+              style={{ display: 'inline-flex' }}
+            >
+              <ArrowRight size={14} />
+            </motion.span>
+          </motion.button>
         </div>
-      </section>
-    </>
+      </div>
+    </motion.article>
   );
 }

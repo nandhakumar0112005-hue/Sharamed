@@ -4,6 +4,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   transition: opacity 0.26s ease-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 

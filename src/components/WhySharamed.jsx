@@ -7,25 +7,25 @@ const PILLARS = [
     icon: ShieldCheck,
     title: 'Authentic Drugs',
     color: '#e12454',
-    text: '100% top-quality branded medications ensuring real pharma-grade tested meds are sourced and quality-checked every month.'
+    text: '100% genuine, batch-tested medications from certified manufacturers.'
   },
   {
     icon: Truck,
     title: 'Quick-to-Door Deliveries',
     color: '#8fb569',
-    text: 'We ensure discreet, tamper-proof, well-packaged delivery of products right to your doorstep in a timely, tracked manner.'
+    text: 'Discreet, tamper-proof express shipping straight to your doorstep.'
   },
   {
     icon: BadgePercent,
     title: 'Pocket-Friendly',
     color: '#0b3c49',
-    text: 'Our range of seasonal discounts, bundle offers, and savings schemes keeps essential healthcare affordable every single time.'
+    text: 'Fair pricing, bundle discounts, and transparent catalog rates.'
   },
   {
     icon: Smile,
     title: 'Customer-Friendly',
     color: '#d4af5a',
-    text: 'With fast catalog search, clear visual product inspection, and simple inquiry & billing, order from the comfort of your home.'
+    text: 'Quick product search, clear pack inspection, and easy support.'
   }
 ];
 
@@ -45,13 +45,13 @@ export default function WhySharamed({ onOpenImage }) {
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.6 }}
           >
             <span className="section-eyebrow">Why Choose Us</span>
             <h2 className="section-heading">Why SHARAMED Online Pharmacy?</h2>
             <p className="section-sub" style={{ marginBottom: 28 }}>
-              Modeled for speed, pharmaceutical transparency, and reliable international fulfillment — trusted by returning patients and wholesale partners alike.
+              Fast, transparent pharmaceutical delivery trusted by patients worldwide.
             </p>
 
             <div style={{ display: 'grid', gap: 16 }}>
@@ -104,7 +104,7 @@ export default function WhySharamed({ onOpenImage }) {
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.6 }}
             style={{ position: 'relative' }}
           >
@@ -174,7 +174,8 @@ export default function WhySharamed({ onOpenImage }) {
                   width="100%"
                   height="auto"
                   borderRadius={20}
-                  blur={12}
+                  blur={10}
+                  refraction={false}
                   displace={0.45}
                   backgroundOpacity={0.14}
                   distortionScale={-140}

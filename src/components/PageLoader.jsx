@@ -1,22 +1,30 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function PageLoader() {
-  const [visible, setVisible] = useState(true);
+export default function PageLoader({ visible: controlledVisible, runKey = 0, onComplete }) {
+  const [internalVisible, setInternalVisible] = useState(true);
   const DURATION_MS = 3400;
 
+  const isControlled = typeof controlledVisible === 'boolean';
+  const visible = isControlled ? controlledVisible : internalVisible;
+
   useEffect(() => {
+    if (!visible) return undefined;
     const timer = setTimeout(() => {
-      setVisible(false);
+      if (isControlled) {
+        onComplete?.();
+      } else {
+        setInternalVisible(false);
+      }
     }, DURATION_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [visible, runKey, isControlled, onComplete]);
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="sharamed-logo-loader"
+          key={`sharamed-logo-loader-${runKey}`}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}

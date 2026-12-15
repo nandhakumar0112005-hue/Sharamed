@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import PageLoader from './components/PageLoader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import StatsAndTrust from './components/StatsAndTrust';
 import AboutSection from './components/AboutSection';
-import ProductCatalog from './components/ProductCatalog';
+import ProductCatalog, { GallerySection } from './components/ProductCatalog';
 import WhySharamed from './components/WhySharamed';
 import GlobalCoverage from './components/GlobalCoverage';
 import ReviewsAndPartners from './components/ReviewsAndPartners';
@@ -13,18 +14,13 @@ import ImageLightbox from './components/ImageLightbox';
 import { PRODUCTS } from './data/catalog';
 import { useSeo } from './hooks/useSeo';
 
-const LOGO_PREVIEW = {
-  id: 'sharamed-emblem',
-  name: 'Sharamed Official Emblem',
-  genericName: 'Brand Identity',
-  strength: 'Verified Dispensary',
-  manufacturer: 'Sharamed Online Pharmacy',
-  packInfo: 'Shield & Capsule Mark',
-  image: '/images/sharamed-logo.webp',
-  thumb: '/images/sharamed-logo.webp',
-  alt: 'Sharamed Online Pharmacy official shield logo',
-  description: 'Official Sharamed Pharmacy crest symbolizing clinical precision, safety, and global patient care.'
-};
+const VALID_PAGES = new Set(['home', 'about', 'products', 'gallery', 'reviews', 'contact']);
+
+function getPageFromHash() {
+  const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (raw === 'about-us') return 'about';
+  return VALID_PAGES.has(raw) ? raw : 'home';
+}
 
 const SECTION_SEO = {
   home: {
@@ -33,120 +29,170 @@ const SECTION_SEO = {
       'Sharamed Online Pharmacy delivers 100% authentic, pharma-grade tested medications directly to your doorstep worldwide.'
   },
   about: {
-    title: 'About Sharamed Pharmacy | 58k+ Deliveries & Quality Promise',
+    title: 'About Sharamed Pharmacy | Mission & Global Reach',
     description:
-      'Learn why 4,809+ satisfied customers trust Sharamed for authentic, tested medications and fast international courier delivery.'
+      'Learn about Sharamed Online Pharmacy — verified suppliers, quality standards, leadership, and worldwide shipping hubs.'
   },
   products: {
     title: 'Medications Catalog | Sharamed Online Pharmacy',
     description:
-      'Browse 41 verified pharmaceutical product packs across Anxiety Care, Pain Management, Sleep Care, and Specialty lines.'
+      'Browse 43 verified pharmaceutical product packs across Anxiety Care, Pain Management, Sleep Care, and Specialty lines.'
   },
   gallery: {
-    title: 'Verified Product Photo Gallery | Sharamed Online Pharmacy',
+    title: '3D Product Photo Gallery | Sharamed Online Pharmacy',
     description:
-      'Inspect high-resolution product photos, blister strips, and factory packaging seals from Sharamed inventory.'
+      'Explore all 43 verified product packs in an interactive 3D concave gallery wall and click any photo to view details.'
   },
   reviews: {
-    title: 'Customer Reviews & Global Couriers | Sharamed Online Pharmacy',
+    title: 'Customer Reviews & Partners | Sharamed Online Pharmacy',
     description:
-      'Read verified patient testimonials and explore Sharamed global shipping partners including UPS, USPS, FedEx, and DHL.'
+      'Read verified patient testimonials and explore Sharamed accreditation & global courier partners.'
   },
   contact: {
     title: 'Contact & Place Order | Sharamed Online Pharmacy',
     description:
-      'Submit your order inquiry or speak with Sharamed 24/7 pharmacy desk for tracked worldwide delivery.'
+      'Submit your inquiry or speak with Sharamed 24/7 pharmacy desk for tracked worldwide delivery.'
   }
 };
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState('home');
+  const [activePage, setActivePage] = useState(getPageFromHash);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [prefilledProduct, setPrefilledProduct] = useState('');
+  const [loaderOpen, setLoaderOpen] = useState(true);
+  const [loaderRunKey, setLoaderRunKey] = useState(0);
+  const [pageRenderKey, setPageRenderKey] = useState(0);
+  const previousPageRef = useRef(activePage);
 
   useEffect(() => {
-    const ids = ['home', 'about', 'about-us', 'products', 'gallery', 'reviews', 'contact'];
-    const observer = new IntersectionObserver(
-      entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id === 'about-us' ? 'about' : entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-30% 0px -50% 0px', threshold: 0.05 }
-    );
+    const onHashChange = () => {
+      const next = getPageFromHash();
+      setActivePage(next);
+      previousPageRef.current = next;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+  const navigateTo = id => {
+    const nextPage = VALID_PAGES.has(id) ? id : 'home';
+    setActivePage(nextPage);
+    previousPageRef.current = nextPage;
+    if (window.location.hash !== `#${nextPage}`) {
+      window.location.hash = nextPage;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const triggerLogoLoader = useCallback(() => {
+    previousPageRef.current = activePage;
+    setLightboxItem(null);
+    setLoaderRunKey(k => k + 1);
+    setLoaderOpen(true);
+  }, [activePage]);
+
+  const handleLoaderComplete = useCallback(() => {
+    const prevPage = previousPageRef.current || 'home';
+    setLoaderOpen(false);
+    setActivePage(prevPage);
+    setPageRenderKey(k => k + 1);
+    if (window.location.hash !== `#${prevPage}`) {
+      window.location.hash = prevPage;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const currentSeo = lightboxItem
     ? {
         title: `${lightboxItem.name} (${lightboxItem.strength}) | Sharamed Pharmacy`,
         description: lightboxItem.description,
-        activeSection
+        activeSection: activePage
       }
     : {
-        ...SECTION_SEO[activeSection],
-        activeSection
+        ...SECTION_SEO[activePage],
+        activeSection: activePage
       };
 
   useSeo(currentSeo);
 
-  const scrollToSection = id => {
-    setActiveSection(id);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleInquireProduct = product => {
     setPrefilledProduct(`${product.name} (${product.strength})`);
-    scrollToSection('contact');
+    navigateTo('contact');
+  };
+
+  const renderPage = () => {
+    switch (activePage) {
+      case 'about':
+        return (
+          <>
+            <AboutSection
+              onOpenLogo={triggerLogoLoader}
+              onScrollTo={navigateTo}
+            />
+            <GlobalCoverage />
+          </>
+        );
+      case 'products':
+        return (
+          <ProductCatalog
+            onOpenImage={item => setLightboxItem(item)}
+            onInquireProduct={handleInquireProduct}
+          />
+        );
+      case 'gallery':
+        return <GallerySection onOpenImage={item => setLightboxItem(item)} />;
+      case 'reviews':
+        return <ReviewsAndPartners />;
+      case 'contact':
+        return null;
+      case 'home':
+      default:
+        return (
+          <>
+            <Hero
+              onOpenImage={item => setLightboxItem(item)}
+              onScrollTo={navigateTo}
+            />
+            <StatsAndTrust onNavigate={navigateTo} />
+            <WhySharamed onOpenImage={item => setLightboxItem(item || PRODUCTS[4])} />
+          </>
+        );
+    }
   };
 
   return (
     <div id="top">
-      <PageLoader />
+      <PageLoader
+        visible={loaderOpen}
+        runKey={loaderRunKey}
+        onComplete={handleLoaderComplete}
+      />
       <Navbar
-        activeSection={activeSection}
-        onNavigate={setActiveSection}
-        onOpenLogo={() => setLightboxItem(LOGO_PREVIEW)}
+        activeSection={activePage}
+        onNavigate={navigateTo}
+        onOpenLogo={triggerLogoLoader}
       />
 
-      <main>
-        <Hero
-          onOpenImage={item => setLightboxItem(item)}
-          onScrollTo={scrollToSection}
-        />
-
-        <StatsAndTrust />
-
-        <AboutSection
-          onOpenImage={item => setLightboxItem(item)}
-          onOpenLogo={() => setLightboxItem(LOGO_PREVIEW)}
-          onScrollTo={scrollToSection}
-        />
-
-        <ProductCatalog
-          onOpenImage={item => setLightboxItem(item)}
-          onInquireProduct={handleInquireProduct}
-        />
-
-        <WhySharamed onOpenImage={item => setLightboxItem(item || PRODUCTS[4])} />
-
-        <GlobalCoverage />
-
-        <ReviewsAndPartners />
-
-        <ContactAndFooter
-          prefilledProduct={prefilledProduct}
-          onOpenLogo={() => setLightboxItem(LOGO_PREVIEW)}
-        />
-      </main>
+      {!loaderOpen && (
+        <AnimatePresence mode="wait">
+          <motion.main
+            key={`${activePage}-${pageRenderKey}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {renderPage()}
+            <ContactAndFooter
+              prefilledProduct={prefilledProduct}
+              onOpenLogo={triggerLogoLoader}
+              onNavigate={navigateTo}
+              showContact={activePage === 'contact'}
+            />
+          </motion.main>
+        </AnimatePresence>
+      )}
 
       <ImageLightbox
         activeItem={lightboxItem}
